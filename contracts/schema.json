@@ -1,0 +1,1273 @@
+{
+  "$defs": {
+    "Advisory": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "issuer": {
+          "title": "Issuer",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "published": {
+          "title": "Published",
+          "type": "string"
+        },
+        "quote": {
+          "description": "Verbatim sentence from the official source",
+          "title": "Quote",
+          "type": "string"
+        },
+        "advice_en": {
+          "title": "Advice En",
+          "type": "string"
+        },
+        "advice_hi": {
+          "title": "Advice Hi",
+          "type": "string"
+        },
+        "kinds": {
+          "items": {
+            "$ref": "#/$defs/ScamKind"
+          },
+          "title": "Kinds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "issuer",
+        "title",
+        "url",
+        "published",
+        "quote",
+        "advice_en",
+        "advice_hi",
+        "kinds"
+      ],
+      "title": "Advisory",
+      "type": "object"
+    },
+    "Alert": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "family_id": {
+          "title": "Family Id",
+          "type": "string"
+        },
+        "parent_id": {
+          "title": "Parent Id",
+          "type": "string"
+        },
+        "parent_name": {
+          "title": "Parent Name",
+          "type": "string"
+        },
+        "parent_phone": {
+          "default": "",
+          "title": "Parent Phone",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "call",
+            "message"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/AlertState",
+          "default": "open"
+        },
+        "deliveries": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Delivery"
+          },
+          "title": "Deliveries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "family_id",
+        "parent_id",
+        "parent_name",
+        "parent_phone",
+        "source",
+        "source_id",
+        "verdict",
+        "created_at",
+        "state",
+        "deliveries"
+      ],
+      "title": "Alert",
+      "type": "object"
+    },
+    "AlertEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "alert",
+          "default": "alert",
+          "title": "Type",
+          "type": "string"
+        },
+        "alert_id": {
+          "title": "Alert Id",
+          "type": "string"
+        },
+        "guardian_name": {
+          "title": "Guardian Name",
+          "type": "string"
+        },
+        "delivered": {
+          "title": "Delivered",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "alert_id",
+        "guardian_name",
+        "delivered"
+      ],
+      "title": "AlertEvent",
+      "type": "object"
+    },
+    "AlertState": {
+      "enum": [
+        "open",
+        "acknowledged",
+        "escalated"
+      ],
+      "title": "AlertState",
+      "type": "string"
+    },
+    "CallRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "parent_id": {
+          "title": "Parent Id",
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended At"
+        },
+        "transcript": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TranscriptSegment"
+          },
+          "title": "Transcript",
+          "type": "array"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "warned": {
+          "default": false,
+          "title": "Warned",
+          "type": "boolean"
+        },
+        "sample": {
+          "default": false,
+          "title": "Sample",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "parent_id",
+        "started_at",
+        "ended_at",
+        "transcript",
+        "verdict",
+        "warned",
+        "sample"
+      ],
+      "title": "CallRecord",
+      "type": "object"
+    },
+    "Complaint": {
+      "additionalProperties": false,
+      "description": "A report the family filed on a government portal, kept so they can follow it up.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "portal": {
+          "enum": [
+            "chakshu",
+            "ncrp",
+            "1909"
+          ],
+          "title": "Portal",
+          "type": "string"
+        },
+        "reference": {
+          "default": "",
+          "maxLength": 60,
+          "title": "Reference",
+          "type": "string"
+        },
+        "filed_at": {
+          "format": "date-time",
+          "title": "Filed At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "item_id",
+        "portal",
+        "reference",
+        "filed_at"
+      ],
+      "title": "Complaint",
+      "type": "object"
+    },
+    "CueKind": {
+      "description": "One thing the caller did. Several cues together make a scam script.",
+      "enum": [
+        "authority",
+        "accusation",
+        "arrest_threat",
+        "isolation",
+        "credentials",
+        "remote_access",
+        "money",
+        "urgency",
+        "account_block",
+        "sim_block",
+        "utility_cut",
+        "parcel",
+        "prize_or_job",
+        "family_emergency",
+        "odd_contact",
+        "open_link",
+        "scam_wording"
+      ],
+      "title": "CueKind",
+      "type": "string"
+    },
+    "Delivery": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "enum": [
+            "telegram",
+            "email",
+            "dashboard"
+          ],
+          "title": "Channel",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/DeliveryState"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel",
+        "state",
+        "detail",
+        "at"
+      ],
+      "title": "Delivery",
+      "type": "object"
+    },
+    "DeliveryState": {
+      "enum": [
+        "sent",
+        "failed",
+        "skipped"
+      ],
+      "title": "DeliveryState",
+      "type": "string"
+    },
+    "DrillInvite": {
+      "additionalProperties": false,
+      "description": "The child asked for a practice call. The parent starts it when they like.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "parent_id": {
+          "title": "Parent Id",
+          "type": "string"
+        },
+        "script_id": {
+          "title": "Script Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "parent_id",
+        "script_id",
+        "title",
+        "created_at"
+      ],
+      "title": "DrillInvite",
+      "type": "object"
+    },
+    "DrillReport": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "parent_id": {
+          "title": "Parent Id",
+          "type": "string"
+        },
+        "script_id": {
+          "title": "Script Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended At"
+        },
+        "steps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DrillStep"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "outcome": {
+          "default": "running",
+          "enum": [
+            "running",
+            "hung_up",
+            "slipped",
+            "held_out",
+            "cancelled"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "caught": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CueKind"
+          },
+          "title": "Caught",
+          "type": "array"
+        },
+        "missed": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CueKind"
+          },
+          "title": "Missed",
+          "type": "array"
+        },
+        "tip": {
+          "default": "",
+          "description": "In the parent's language",
+          "title": "Tip",
+          "type": "string"
+        },
+        "tip_en": {
+          "default": "",
+          "title": "Tip En",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "parent_id",
+        "script_id",
+        "title",
+        "started_at",
+        "ended_at",
+        "steps",
+        "outcome",
+        "caught",
+        "missed",
+        "tip",
+        "tip_en"
+      ],
+      "title": "DrillReport",
+      "type": "object"
+    },
+    "DrillStep": {
+      "additionalProperties": false,
+      "description": "One caller line and what the parent did after it.",
+      "properties": {
+        "caller": {
+          "title": "Caller",
+          "type": "string"
+        },
+        "parent": {
+          "default": "",
+          "title": "Parent",
+          "type": "string"
+        },
+        "slip": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CueKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "caller",
+        "parent",
+        "slip"
+      ],
+      "title": "DrillStep",
+      "type": "object"
+    },
+    "EndedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "ended",
+          "default": "ended",
+          "title": "Type",
+          "type": "string"
+        },
+        "call_id": {
+          "title": "Call Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "call_id"
+      ],
+      "title": "EndedEvent",
+      "type": "object"
+    },
+    "ErrorEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "error",
+          "default": "error",
+          "title": "Type",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "message"
+      ],
+      "title": "ErrorEvent",
+      "type": "object"
+    },
+    "Family": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "guardian": {
+          "$ref": "#/$defs/Guardian"
+        },
+        "backup": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Guardian"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "parents": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Parent"
+          },
+          "title": "Parents",
+          "type": "array"
+        },
+        "link_code": {
+          "title": "Link Code",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "guardian",
+        "backup",
+        "parents",
+        "link_code",
+        "created_at"
+      ],
+      "title": "Family",
+      "type": "object"
+    },
+    "Guardian": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "email": {
+          "default": "",
+          "title": "Email",
+          "type": "string"
+        },
+        "telegram_chat_id": {
+          "default": "",
+          "title": "Telegram Chat Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "telegram_chat_id"
+      ],
+      "title": "Guardian",
+      "type": "object"
+    },
+    "Lang": {
+      "enum": [
+        "hi",
+        "en",
+        "te",
+        "ta",
+        "kn",
+        "ml",
+        "mr",
+        "gu",
+        "bn",
+        "pa",
+        "or"
+      ],
+      "title": "Lang",
+      "type": "string"
+    },
+    "MessageCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "parent_id": {
+          "title": "Parent Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "via": {
+          "default": "text",
+          "enum": [
+            "text",
+            "screenshot",
+            "recording"
+          ],
+          "title": "Via",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "parent_id",
+        "text",
+        "via",
+        "verdict",
+        "created_at"
+      ],
+      "title": "MessageCheck",
+      "type": "object"
+    },
+    "Parent": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "phone": {
+          "default": "",
+          "maxLength": 20,
+          "title": "Phone",
+          "type": "string"
+        },
+        "lang": {
+          "$ref": "#/$defs/Lang",
+          "default": "hi"
+        },
+        "guard_token": {
+          "title": "Guard Token",
+          "type": "string"
+        },
+        "drill_consent": {
+          "default": false,
+          "title": "Drill Consent",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "phone",
+        "lang",
+        "guard_token",
+        "drill_consent"
+      ],
+      "title": "Parent",
+      "type": "object"
+    },
+    "ReadyEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "ready",
+          "default": "ready",
+          "title": "Type",
+          "type": "string"
+        },
+        "version": {
+          "default": "1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "call_id": {
+          "title": "Call Id",
+          "type": "string"
+        },
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "call_id",
+        "engine"
+      ],
+      "title": "ReadyEvent",
+      "type": "object"
+    },
+    "RedFlag": {
+      "additionalProperties": false,
+      "properties": {
+        "cue": {
+          "$ref": "#/$defs/CueKind"
+        },
+        "quote": {
+          "description": "Exact words from the transcript or message",
+          "title": "Quote",
+          "type": "string"
+        },
+        "segment_seq": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segment Seq"
+        }
+      },
+      "required": [
+        "cue",
+        "quote",
+        "segment_seq"
+      ],
+      "title": "RedFlag",
+      "type": "object"
+    },
+    "RiskLevel": {
+      "enum": [
+        "safe",
+        "watch",
+        "danger"
+      ],
+      "title": "RiskLevel",
+      "type": "string"
+    },
+    "ScamKind": {
+      "enum": [
+        "digital_arrest",
+        "kyc_block",
+        "utility_cut",
+        "parcel",
+        "credentials",
+        "remote_access",
+        "sim_block",
+        "family_emergency",
+        "prize_or_job",
+        "other"
+      ],
+      "title": "ScamKind",
+      "type": "string"
+    },
+    "StartCommand": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "start",
+          "default": "start",
+          "title": "Type",
+          "type": "string"
+        },
+        "sample": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Play a built-in sample call instead",
+          "title": "Sample"
+        }
+      },
+      "required": [
+        "type",
+        "sample"
+      ],
+      "title": "StartCommand",
+      "type": "object"
+    },
+    "StopCommand": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "stop",
+          "default": "stop",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "StopCommand",
+      "type": "object"
+    },
+    "Timeline": {
+      "additionalProperties": false,
+      "description": "Everything the child's page needs in one response.",
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/Family"
+        },
+        "alerts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Alert"
+          },
+          "title": "Alerts",
+          "type": "array"
+        },
+        "calls": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CallRecord"
+          },
+          "title": "Calls",
+          "type": "array"
+        },
+        "checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MessageCheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "drills": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DrillReport"
+          },
+          "title": "Drills",
+          "type": "array"
+        },
+        "invites": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DrillInvite"
+          },
+          "title": "Invites",
+          "type": "array"
+        },
+        "complaints": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Complaint"
+          },
+          "title": "Complaints",
+          "type": "array"
+        }
+      },
+      "required": [
+        "family",
+        "alerts",
+        "calls",
+        "checks",
+        "drills",
+        "invites",
+        "complaints"
+      ],
+      "title": "Timeline",
+      "type": "object"
+    },
+    "TranscriptEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "transcript",
+          "default": "transcript",
+          "title": "Type",
+          "type": "string"
+        },
+        "segment": {
+          "$ref": "#/$defs/TranscriptSegment"
+        }
+      },
+      "required": [
+        "type",
+        "segment"
+      ],
+      "title": "TranscriptEvent",
+      "type": "object"
+    },
+    "TranscriptSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "lang": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Lang"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "is_final": {
+          "default": true,
+          "title": "Is Final",
+          "type": "boolean"
+        },
+        "speaker": {
+          "anyOf": [
+            {
+              "enum": [
+                "caller",
+                "parent"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Worked out from what is said, shortly after the line arrives",
+          "title": "Speaker"
+        },
+        "start_ms": {
+          "default": 0,
+          "title": "Start Ms",
+          "type": "integer"
+        },
+        "end_ms": {
+          "default": 0,
+          "title": "End Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seq",
+        "text",
+        "lang",
+        "is_final",
+        "speaker",
+        "start_ms",
+        "end_ms"
+      ],
+      "title": "TranscriptSegment",
+      "type": "object"
+    },
+    "Verdict": {
+      "additionalProperties": false,
+      "properties": {
+        "risk": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Risk",
+          "type": "integer"
+        },
+        "level": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScamKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "flags": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RedFlag"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "advisory": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Advisory"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "engine": {
+          "default": "rules",
+          "enum": [
+            "rules",
+            "reader",
+            "agent",
+            "rules+agent"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "latency_ms": {
+          "default": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "risk",
+        "level",
+        "kind",
+        "flags",
+        "advisory",
+        "reason",
+        "engine",
+        "latency_ms"
+      ],
+      "title": "Verdict",
+      "type": "object"
+    },
+    "VerdictEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "verdict",
+          "default": "verdict",
+          "title": "Type",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        }
+      },
+      "required": [
+        "type",
+        "verdict"
+      ],
+      "title": "VerdictEvent",
+      "type": "object"
+    },
+    "Warning": {
+      "additionalProperties": false,
+      "description": "What the parent sees and hears. Comes from fixed templates, never free model text.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ScamKind"
+        },
+        "lang": {
+          "$ref": "#/$defs/Lang"
+        },
+        "text": {
+          "description": "Shown and spoken, in the parent's language",
+          "title": "Text",
+          "type": "string"
+        },
+        "text_en": {
+          "title": "Text En",
+          "type": "string"
+        },
+        "audio": {
+          "default": "",
+          "description": "Path of a recorded voice, or empty",
+          "title": "Audio",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "lang",
+        "text",
+        "text_en",
+        "audio"
+      ],
+      "title": "Warning",
+      "type": "object"
+    },
+    "WarningEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "warning",
+          "default": "warning",
+          "title": "Type",
+          "type": "string"
+        },
+        "warning": {
+          "$ref": "#/$defs/Warning"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        }
+      },
+      "required": [
+        "type",
+        "warning",
+        "verdict"
+      ],
+      "title": "WarningEvent",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Root used only to export one schema that reaches every type.",
+  "properties": {
+    "server_event": {
+      "discriminator": {
+        "mapping": {
+          "alert": "#/$defs/AlertEvent",
+          "ended": "#/$defs/EndedEvent",
+          "error": "#/$defs/ErrorEvent",
+          "ready": "#/$defs/ReadyEvent",
+          "transcript": "#/$defs/TranscriptEvent",
+          "verdict": "#/$defs/VerdictEvent",
+          "warning": "#/$defs/WarningEvent"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ReadyEvent"
+        },
+        {
+          "$ref": "#/$defs/TranscriptEvent"
+        },
+        {
+          "$ref": "#/$defs/VerdictEvent"
+        },
+        {
+          "$ref": "#/$defs/WarningEvent"
+        },
+        {
+          "$ref": "#/$defs/AlertEvent"
+        },
+        {
+          "$ref": "#/$defs/ErrorEvent"
+        },
+        {
+          "$ref": "#/$defs/EndedEvent"
+        }
+      ],
+      "title": "Server Event"
+    },
+    "client_command": {
+      "discriminator": {
+        "mapping": {
+          "start": "#/$defs/StartCommand",
+          "stop": "#/$defs/StopCommand"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/StartCommand"
+        },
+        {
+          "$ref": "#/$defs/StopCommand"
+        }
+      ],
+      "title": "Client Command"
+    },
+    "timeline": {
+      "$ref": "#/$defs/Timeline"
+    }
+  },
+  "required": [
+    "server_event",
+    "client_command",
+    "timeline"
+  ],
+  "title": "Contract",
+  "type": "object"
+}
