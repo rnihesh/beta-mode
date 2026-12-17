@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* Colours of an Indian STD/PCO phone booth: painted yellow board, black lettering, enamel blue. */
+:root {
+  --board: #ffc91f;
+  --board-ink: #000000;
+  --page: #ffffff;
+  --ink: #1c1b19;
+  --quiet: #5e5a52;
+  --line: #dcd9d2;
+  --soft: #f4f3ef;
+  --blue: #0b4f9e;
+  --red: #c3121f;
+  --green: #0a6b45;
+  --mark: #ffe48a;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    --page: #171614;
+    --ink: #f3f1ec;
+    --quiet: #b3aea3;
+    --line: #3b3832;
+    --soft: #24221e;
+    --blue: #ffd24d;
+    --red: #ff8087;
+    --green: #6fd6a8;
+    --mark: #6b5200;
+    color-scheme: dark;
+}
+
+@theme inline {
+  --color-board: var(--board);
+  --color-board-ink: var(--board-ink);
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-blue: var(--blue);
+  --color-red: var(--red);
+  --color-green: var(--green);
+  --font-sign: var(--font-yatra), serif;
+  --font-sans: var(--font-mukta), sans-serif;
+}
+
+@layer base {
+  html { background: var(--page); }
+  body { color: var(--ink); font-size: 1.0625rem; line-height: 1.55; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button, [role="tab"], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.55; }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center;
+    border-radius: 6px; padding: 0.4rem 1.1rem; font-weight: 600; text-decoration: none;
+  }
+  .btn-main { background: var(--board); color: var(--board-ink); }
+  .btn-main:hover:not(:disabled) { background: #ffd95c; }
+  .btn-plain { border: 1.5px solid var(--line); }
+  .btn-plain:hover:not(:disabled) { border-color: var(--ink); }
+  .field {
+    width: 100%; min-height: 2.75rem; border-radius: 6px; border: 1.5px solid var(--line);
+    background: var(--page); padding: 0.5rem 0.75rem;
+  }
+  select.field {
+    appearance: none; padding-right: 2.5rem; cursor: pointer;
+    background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a857b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.7rem center / 1.25rem;
+  }
+  select.field:open {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a857b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E");
+  }
+  .field:hover { border-color: var(--quiet); }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .chevron { flex: none; transition: rotate 0.18s ease-out; }
+  details[open] > summary .chevron { rotate: 180deg; }
+  .row { display: flex; align-items: center; gap: 0.75rem; border-radius: 6px; }
+  .row:hover { background: var(--soft); }
+  .bubble { width: fit-content; max-width: min(88%, 34rem); border-radius: 14px; padding: 0.5rem 0.95rem; }
+  .bubble-caller { background: var(--soft); border-bottom-left-radius: 3px; }
+  .bubble-parent { background: var(--board); color: #000; border-bottom-right-radius: 3px; margin-left: auto; }
+  .link { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  mark { background: var(--mark); color: inherit; padding: 0 0.1em; }
+  /* The painted board: a double rule just inside the edge, as sign painters do it. */
+  .board {
+    background: var(--board); color: var(--board-ink); border-radius: 10px;
+    box-shadow: inset 0 0 0 6px var(--board), inset 0 0 0 9px #000;
+  }
+  .board-danger { background: #b80f1b; color: #fff; box-shadow: inset 0 0 0 6px #b80f1b, inset 0 0 0 9px #fff; }
+}
+
+@keyframes arrive { from { opacity: 0; translate: 0 6px; } }
+.bubble { animation: arrive 0.2s ease-out; }
+@keyframes swing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-1.2deg); } 75% { transform: rotate(1.2deg); } }
+.alarm { animation: swing 0.22s ease-in-out 4; }
+@media (prefers-reduced-motion: reduce) { .alarm, .bubble { animation: none; } .chevron { transition: none; } }
