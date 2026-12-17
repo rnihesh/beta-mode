@@ -1,0 +1,71 @@
+{
+  "split": "test",
+  "model": "gpt-6-luna",
+  "messages": {
+    "keyword list": {
+      "n": 639,
+      "recall": 0.584,
+      "false_positive_rate": 0.296,
+      "precision": 0.657
+    },
+    "beta mode, offline": {
+      "n": 639,
+      "recall": 0.898,
+      "false_positive_rate": 0.012,
+      "precision": 0.986
+    },
+    "beta mode with prism and luna": {
+      "n": 639,
+      "recall": 0.956,
+      "false_positive_rate": 0.012,
+      "precision": 0.987
+    }
+  },
+  "calls": {
+    "keyword list": {
+      "n": 110,
+      "recall": 0.545,
+      "false_positive_rate": 0.109,
+      "precision": 0.833
+    },
+    "beta mode with prism": {
+      "n": 110,
+      "recall": 0.945,
+      "false_positive_rate": 0.018,
+      "precision": 0.981,
+      "median_lines_heard_before_warning": 2,
+      "wrong": [
+        "te-026",
+        "ml-052",
+        "bn-081",
+        "bn-083"
+      ]
+    },
+    "beta mode with prism and luna": {
+      "n": 110,
+      "recall": 1,
+      "false_positive_rate": 0.018,
+      "precision": 0.982,
+      "median_lines_heard_before_warning": 2,
+      "wrong": [
+        "te-026"
+      ]
+    }
+  },
+  "team_calls": {
+    "keyword list": {
+      "n": 24,
+      "recall": 0.583,
+      "false_positive_rate": 0.417,
+      "precision": 0.583
+    },
+    "beta mode with prism and luna": {
+      "n": 24,
+      "recall": 1,
+      "false_positive_rate": 0,
+      "precision": 1,
+      "median_lines_heard_before_warning": 3,
+      "wrong": []
+    }
+  }
+}
