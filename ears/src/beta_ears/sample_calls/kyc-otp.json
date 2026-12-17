@@ -1,0 +1,31 @@
+{
+  "id": "kyc-otp",
+  "title": "A fake bank officer",
+  "is_scam": true,
+  "lines": [
+    {
+      "text": "Good afternoon sir, I am calling from the head office of your bank.",
+      "lang": "en",
+      "start_ms": 700,
+      "end_ms": 4380
+    },
+    {
+      "text": "Your KYC has expired and your account will be blocked today.",
+      "lang": "en",
+      "start_ms": 5080,
+      "end_ms": 8840
+    },
+    {
+      "text": "I have sent you one code. Please tell me the OTP you received.",
+      "lang": "en",
+      "start_ms": 9540,
+      "end_ms": 13780
+    },
+    {
+      "text": "If that does not work, install AnyDesk and I will do it for you.",
+      "lang": "en",
+      "start_ms": 14480,
+      "end_ms": 18800
+    }
+  ]
+}

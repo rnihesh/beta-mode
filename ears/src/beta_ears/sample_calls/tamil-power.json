@@ -1,0 +1,25 @@
+{
+  "id": "tamil-power",
+  "title": "A fake electricity officer, in Tamil",
+  "is_scam": true,
+  "lines": [
+    {
+      "text": "வணக்கம், மின்சார வாரியத்தில் இருந்து பேசுகிறேன்.",
+      "lang": "ta",
+      "start_ms": 700,
+      "end_ms": 3740
+    },
+    {
+      "text": "இன்று இரவு உங்கள் மின் இணைப்பு துண்டிக்கப்படும்.",
+      "lang": "ta",
+      "start_ms": 4440,
+      "end_ms": 7560
+    },
+    {
+      "text": "உடனே பணம் அனுப்புங்கள், இல்லை என்றால் நிறுத்தி விடுவோம்.",
+      "lang": "ta",
+      "start_ms": 8260,
+      "end_ms": 11540
+    }
+  ]
+}

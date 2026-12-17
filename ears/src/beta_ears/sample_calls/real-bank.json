@@ -1,0 +1,31 @@
+{
+  "id": "real-bank",
+  "title": "A real bank reminder",
+  "is_scam": false,
+  "lines": [
+    {
+      "text": "Hello, this is a reminder call from your bank branch.",
+      "lang": "en",
+      "start_ms": 700,
+      "end_ms": 3900
+    },
+    {
+      "text": "Your new debit card has been sent to your home address.",
+      "lang": "en",
+      "start_ms": 4600,
+      "end_ms": 7400
+    },
+    {
+      "text": "Please never share your OTP or PIN with anyone, even bank staff.",
+      "lang": "en",
+      "start_ms": 8100,
+      "end_ms": 12580
+    },
+    {
+      "text": "If you have any question, please visit your branch. Thank you.",
+      "lang": "en",
+      "start_ms": 13280,
+      "end_ms": 16720
+    }
+  ]
+}
