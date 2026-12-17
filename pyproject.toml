@@ -1,0 +1,36 @@
+[project]
+name = "beta-mode"
+version = "0.1.0"
+description = "A family scam shield for Indian parents"
+requires-python = ">=3.13"
+dependencies = ["beta-contracts", "beta-ears", "beta-brain", "beta-family"]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "pytest-asyncio>=1.5", "ruff>=0.17", "moto[dynamodb]>=5", "cfn-lint>=1"]
+
+[project.optional-dependencies]
+local = ["faster-whisper>=1.2"]
+
+[tool.uv.workspace]
+members = ["contracts", "ears", "brain", "family"]
+
+[tool.uv.sources]
+beta-contracts = { workspace = true }
+beta-ears = { workspace = true }
+beta-brain = { workspace = true }
+beta-family = { workspace = true }
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
+testpaths = ["contracts/tests", "ears/tests", "brain/tests", "family/tests"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+ignore = ["E501", "B008"]
