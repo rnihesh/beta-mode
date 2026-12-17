@@ -1,0 +1,132 @@
+[
+  {
+    "id": "pib-digital-arrest",
+    "issuer": "Ministry of Home Affairs (PIB)",
+    "title": "Alert against incidents of ‘Blackmail’ and ‘Digital Arrest’",
+    "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2020570",
+    "published": "2024-05-14",
+    "quote": "In certain instances, unsuspecting victims are made to undergo “Digital Arrest” and remain visually available over Skype or other video conferencing platform to the fraudsters, till their demands are met.",
+    "advice_en": "Hang up. Call 1930 or report at cybercrime.gov.in.",
+    "advice_hi": "फ़ोन काट दीजिए। 1930 पर कॉल कीजिए या cybercrime.gov.in पर शिकायत कीजिए।",
+    "kinds": [
+      "digital_arrest"
+    ]
+  },
+  {
+    "id": "pib-parcel",
+    "issuer": "Ministry of Home Affairs (PIB)",
+    "title": "Alert against incidents of ‘Blackmail’ and ‘Digital Arrest’",
+    "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2020570",
+    "published": "2024-05-14",
+    "quote": "These fraudsters typically call a potential victim and inform that the victim has sent or is the intended recipient of a parcel, which contains illegal goods, drugs, fake passports or any other contraband item.",
+    "advice_en": "Don't pay anything. Hang up and call 1930.",
+    "advice_hi": "कोई पैसा मत दीजिए। फ़ोन काटकर 1930 पर कॉल कीजिए।",
+    "kinds": [
+      "parcel"
+    ]
+  },
+  {
+    "id": "pib-relative",
+    "issuer": "Ministry of Home Affairs (PIB)",
+    "title": "Alert against incidents of ‘Blackmail’ and ‘Digital Arrest’",
+    "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2020570",
+    "published": "2024-05-14",
+    "quote": "Sometimes, they also inform that a near or dear one of the victim has been found to be involved in a crime or an accident and is in their custody.",
+    "advice_en": "Hang up and call your family member on their own number.",
+    "advice_hi": "फ़ोन काटिए और अपने परिवार के सदस्य को उनके नंबर पर ख़ुद कॉल कीजिए।",
+    "kinds": [
+      "family_emergency"
+    ]
+  },
+  {
+    "id": "rbi-kyc-threat",
+    "issuer": "Reserve Bank of India",
+    "title": "RBI cautions against frauds in the name of KYC updation",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=57244",
+    "published": "2024-02-02",
+    "quote": "Such communications often employ tactics of creating a false urgency and threatening of account freezing/blocking/closure, if the customer fails to comply.",
+    "advice_en": "Contact your bank yourself, using the number on your card or passbook.",
+    "advice_hi": "अपने कार्ड या पासबुक पर लिखे नंबर से बैंक को ख़ुद फ़ोन कीजिए।",
+    "kinds": [
+      "kyc_block"
+    ]
+  },
+  {
+    "id": "rbi-otp",
+    "issuer": "Reserve Bank of India",
+    "title": "RBI cautions against frauds in the name of KYC updation",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=57244",
+    "published": "2024-02-02",
+    "quote": "Do not share account login credentials, card information, PINs, passwords, OTPs with anyone.",
+    "advice_en": "Don't tell anyone your OTP or PIN, even if they say they are from the bank.",
+    "advice_hi": "ओटीपी या पिन किसी को मत बताइए, चाहे वह ख़ुद को बैंक का बताए।",
+    "kinds": [
+      "credentials"
+    ]
+  },
+  {
+    "id": "rbi-apps",
+    "issuer": "Reserve Bank of India",
+    "title": "RBI cautions against frauds in the name of KYC updation",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=57244",
+    "published": "2024-02-02",
+    "quote": "The modus operandi for such frauds usually involves customers receiving unsolicited communications, including phone calls/SMS/emails, through which they are manipulated into revealing personal information, account/login details, or installing unauthorized or unverified apps through links provided in the messages.",
+    "advice_en": "Don't install any app a caller asks for. If you did, switch off the internet and call your bank.",
+    "advice_hi": "कॉल करने वाले के कहने पर कोई ऐप मत डालिए। डाल दिया हो तो इंटरनेट बंद करके बैंक को फ़ोन कीजिए।",
+    "kinds": [
+      "remote_access"
+    ]
+  },
+  {
+    "id": "trai-sim",
+    "issuer": "Telecom Regulatory Authority of India",
+    "title": "Beware of Fraudulent Calls Impersonating TRAI (Press Release 22/2025)",
+    "url": "https://trai.gov.in/sites/default/files/2025-04/PR_No.22of2025.pdf",
+    "published": "2025",
+    "quote": "TRAI has also not authorized any third- party Agency to contact Customers for such purposes.",
+    "advice_en": "TRAI never calls about disconnecting your number. Hang up.",
+    "advice_hi": "ट्राई कभी नंबर बंद करने के लिए फ़ोन नहीं करता। फ़ोन काट दीजिए।",
+    "kinds": [
+      "sim_block"
+    ]
+  },
+  {
+    "id": "dot-chakshu",
+    "issuer": "Department of Telecommunications",
+    "title": "Chakshu: Report Suspected Fraud Communication",
+    "url": "https://sancharsaathi.gov.in/sfc/",
+    "published": "",
+    "quote": "Examples: Bank Account / Payment Wallet / SIM / Gas / Electricity / KYC update, impersonation as Government official, sextortion etc.",
+    "advice_en": "Check your bill in the official app, or call the number printed on an old bill.",
+    "advice_hi": "बिल सरकारी ऐप में देखिए, या पुराने बिल पर लिखे नंबर पर फ़ोन कीजिए।",
+    "kinds": [
+      "utility_cut"
+    ]
+  },
+  {
+    "id": "rbi-beaware",
+    "issuer": "Reserve Bank of India",
+    "title": "BE(A)WARE: A Booklet on Modus Operandi of Financial Frauds",
+    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=53372",
+    "published": "2022-03-07",
+    "quote": "The booklet elaborates on safeguards against commonly used fraudulent techniques, such as, SIM swaps, vishing/phishing links, lottery, etc., including fake loan websites and digital apps.",
+    "advice_en": "Never pay a fee to receive a prize, a loan or a job.",
+    "advice_hi": "इनाम, लोन या नौकरी पाने के लिए कभी पैसे मत दीजिए।",
+    "kinds": [
+      "prize_or_job"
+    ]
+  },
+  {
+    "id": "trai-hang-up",
+    "issuer": "Telecom Regulatory Authority of India (PIB)",
+    "title": "TRAI Takes Action on Over 21 Lakh Fraudulent Numbers",
+    "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2193548",
+    "published": "2025-11-24",
+    "quote": "Disconnect immediately if receiving threatening or suspicious calls",
+    "advice_en": "Hang up. Talk to your family before doing anything.",
+    "advice_hi": "फ़ोन काट दीजिए। कुछ भी करने से पहले घर वालों से बात कीजिए।",
+    "kinds": [
+      "other"
+    ]
+  }
+]

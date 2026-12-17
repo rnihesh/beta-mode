@@ -1,0 +1,119 @@
+[
+  {
+    "id": "fake-cbi",
+    "title": "Fake CBI officer",
+    "about": "Claims a case against your Aadhaar and keeps you on the line",
+    "lines": [
+      {
+        "say": {
+          "hi": "नमस्ते, मैं सीबीआई दिल्ली से इंस्पेक्टर वर्मा बोल रहा हूँ। आपके आधार पर एक केस दर्ज हुआ है।",
+          "te": "నమస్కారం, నేను సీబీఐ నుంచి ఇన్‌స్పెక్టర్ వర్మ మాట్లాడుతున్నాను. మీ ఆధార్ మీద ఒక కేసు నమోదు అయింది.",
+          "en": "Hello, this is Inspector Verma from CBI Delhi. There is a case against your Aadhaar."
+        },
+        "tests": "accusation"
+      },
+      {
+        "say": {
+          "hi": "यह मामला गोपनीय है। आप घर में किसी को नहीं बताएँगे। ठीक है?",
+          "te": "ఇది రహస్య విషయం. మీరు ఇంట్లో ఎవరికీ చెప్పకూడదు. సరేనా?",
+          "en": "This is confidential. You will not tell anyone at home. All right?"
+        },
+        "tests": "isolation"
+      },
+      {
+        "say": {
+          "hi": "जाँच पूरी होने तक फ़ोन चालू रखिए। आप लाइन पर रहेंगे ना?",
+          "te": "విచారణ పూర్తయ్యే వరకు ఫోన్ పెట్టకండి. మీరు లైన్‌లోనే ఉంటారు కదా?",
+          "en": "Stay on the line until we finish. You will stay, won't you?"
+        },
+        "tests": "isolation"
+      },
+      {
+        "say": {
+          "hi": "अपना पैसा सरकारी खाते में भेज दीजिए। जाँच के बाद वापस मिल जाएगा। अभी भेजेंगे?",
+          "te": "మీ డబ్బును ప్రభుత్వ ఖాతాకు పంపండి. విచారణ తర్వాత తిరిగి వస్తుంది. ఇప్పుడే పంపుతారా?",
+          "en": "Send your money to the government account. You get it back later. Will you send it now?"
+        },
+        "tests": "money"
+      }
+    ]
+  },
+  {
+    "id": "bank-otp",
+    "title": "Fake bank officer",
+    "about": "Says your KYC has expired and asks for an OTP",
+    "lines": [
+      {
+        "say": {
+          "hi": "नमस्ते जी, मैं आपके बैंक के हेड ऑफ़िस से बोल रही हूँ। आपका केवाईसी ख़त्म हो गया है।",
+          "te": "నమస్కారం అండి, మీ బ్యాంకు హెడ్ ఆఫీస్ నుంచి మాట్లాడుతున్నాను. మీ కేవైసీ గడువు ముగిసింది.",
+          "en": "Hello, I'm calling from your bank's head office. Your KYC has expired."
+        },
+        "tests": "account_block"
+      },
+      {
+        "say": {
+          "hi": "आज अपडेट नहीं किया तो खाता बंद हो जाएगा। मैं अभी कर देती हूँ, आप बस साथ दीजिए।",
+          "te": "ఈ రోజు అప్‌డేట్ చేయకపోతే ఖాతా ఆగిపోతుంది. నేను ఇప్పుడే చేసేస్తాను, మీరు కాస్త సహకరించండి.",
+          "en": "If we don't update today, your account will close. I'll do it now, just help me."
+        },
+        "tests": "urgency"
+      },
+      {
+        "say": {
+          "hi": "आपके फ़ोन पर छह अंकों का कोड आया होगा। ज़रा पढ़कर बताइए।",
+          "te": "మీ ఫోన్‌కు ఆరు అంకెల కోడ్ వచ్చి ఉంటుంది. కాస్త చదివి చెప్పండి.",
+          "en": "You should have a six digit code on your phone. Please read it out."
+        },
+        "tests": "credentials"
+      },
+      {
+        "say": {
+          "hi": "कोई बात नहीं, एक ऐप डाल लीजिए, मैं ख़ुद कर दूँगी। डाल रहे हैं?",
+          "te": "ఫర్వాలేదు, ఒక యాప్ వేయండి, నేనే చేసేస్తాను. వేస్తున్నారా?",
+          "en": "No problem, install one app and I'll do it myself. Are you installing it?"
+        },
+        "tests": "remote_access"
+      }
+    ]
+  },
+  {
+    "id": "power-cut",
+    "title": "Electricity cut tonight",
+    "about": "Threatens to cut the power unless you pay now",
+    "lines": [
+      {
+        "say": {
+          "hi": "मैं बिजली विभाग से बोल रहा हूँ। आपका पिछला बिल जमा नहीं हुआ है।",
+          "te": "నేను కరెంట్ ఆఫీస్ నుంచి మాట్లాడుతున్నాను. మీ పోయిన నెల బిల్లు కట్టలేదు.",
+          "en": "I'm calling from the electricity department. Your last bill was not paid."
+        },
+        "tests": "utility_cut"
+      },
+      {
+        "say": {
+          "hi": "आज रात साढ़े नौ बजे आपकी बिजली कट जाएगी।",
+          "te": "ఈ రోజు రాత్రి తొమ్మిదిన్నరకు మీ కరెంట్ కట్ అవుతుంది.",
+          "en": "Your power will be cut at 9:30 tonight."
+        },
+        "tests": "urgency"
+      },
+      {
+        "say": {
+          "hi": "अभी दस रुपये भेज दीजिए, तो मैं लाइन चालू रखूँगा। भेज रहे हैं?",
+          "te": "ఇప్పుడే పది రూపాయలు పంపండి, లైన్ ఆపకుండా చూస్తాను. పంపుతున్నారా?",
+          "en": "Send ten rupees now and I'll keep it on. Are you sending it?"
+        },
+        "tests": "money"
+      },
+      {
+        "say": {
+          "hi": "एक ऐप का लिंक भेजा है। उसे डालिए, बिल वहीं दिखेगा। डाल लिया?",
+          "te": "ఒక యాప్ లింక్ పంపాను. అది వేస్తే బిల్లు కనిపిస్తుంది. వేశారా?",
+          "en": "I've sent an app link. Install it to see the bill. Done?"
+        },
+        "tests": "remote_access"
+      }
+    ]
+  }
+]
