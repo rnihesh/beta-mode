@@ -1,0 +1,9 @@
+{$SITE:localhost} {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy api:4128
+	}
+	handle {
+		reverse_proxy web:4127
+	}
+}
