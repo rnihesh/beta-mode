@@ -17,6 +17,7 @@ log = logging.getLogger(__name__)
 CODE_MINUTES = 10
 MAX_TRIES = 5
 RESEND_SECONDS = 30
+MAX_SENDS_PER_HOUR = 5
 
 type Sender = Callable[[str, str], Awaitable[None]]
 
@@ -58,8 +59,12 @@ def ses_sender(sender: str, region: str, client=None) -> Sender:
 
 
 async def log_sender(to: str, code: str) -> None:
-    """Laptop only, when no email sender is set: the code goes to the server log."""
+    """Laptop only (LOGIN_CODES_IN_LOG=1): the code goes to the server log."""
     log.warning("sign-in code for %s: %s", to, code)
+
+
+async def no_sender(to: str, code: str) -> None:
+    raise RuntimeError("no email sender is set up")
 
 
 class Login:
@@ -68,22 +73,28 @@ class Login:
 
     async def start(self, email: str, signup: dict | None = None) -> None:
         """Sends a code. Says nothing about whether the email has a family."""
-        email = normal(email)
+        email, now = normal(email), time.time()
         old = self._store.get("otp", "all", _key(email))
-        if old and old["sent"] > time.time() - RESEND_SECONDS:
+        if old and old["sent"] > now - RESEND_SECONDS:
             return
         known = self._families.by_email(email)
         if known is None and signup is None:
+            return
+        # A new code never wipes out wrong guesses or the first sign-up details from the last hour.
+        recent = old if old and old["window"] > now - 3600 else None
+        if recent and recent["sends"] >= MAX_SENDS_PER_HOUR:
             return
         code = f"{secrets.randbelow(10**6):06d}"
         salt = secrets.token_hex(8)
         doc = {
             "salt": salt,
             "digest": _digest(salt, code),
-            "sent": time.time(),
-            "expires": time.time() + CODE_MINUTES * 60,
-            "tries": 0,
-            "signup": None if known else signup,
+            "sent": now,
+            "expires": now + CODE_MINUTES * 60,
+            "window": recent["window"] if recent else now,
+            "sends": recent["sends"] + 1 if recent else 1,
+            "tries": recent["tries"] if recent else 0,
+            "signup": None if known else (recent and recent["signup"]) or signup,
         }
         self._store.put("otp", "all", _key(email), doc, days=1)
         await self.send(email, code)
@@ -94,6 +105,7 @@ class Login:
         if not doc or doc["expires"] < time.time() or doc["tries"] >= MAX_TRIES:
             return None
         if not hmac.compare_digest(doc["digest"], _digest(doc["salt"], code.strip())):
+            # Wrong guesses count against the email for the hour, across resends.
             doc["tries"] += 1
             self._store.put("otp", "all", key, doc, days=1)
             return None

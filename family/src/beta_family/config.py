@@ -45,6 +45,10 @@ class Settings:
     telegram_secret: str = _env("TELEGRAM_WEBHOOK_SECRET")
     telegram_poll: bool = field(default_factory=lambda: os.environ.get("TELEGRAM_POLL") == "1")
     email_from: str = _env("EMAIL_FROM")
+    # Laptop only: with no EMAIL_FROM, print sign-in codes to the log instead of emailing them.
+    login_codes_in_log: bool = field(
+        default_factory=lambda: os.environ.get("LOGIN_CODES_IN_LOG") == "1"
+    )
     web_url: str = _env("WEB_URL", "http://localhost:4127")
     max_live_calls: int = _int("MAX_LIVE_CALLS", 5)
     max_call_seconds: int = _int("MAX_CALL_SECONDS", 1800)

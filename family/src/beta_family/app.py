@@ -67,7 +67,7 @@ from .channels import Telegram, make_channels
 from .config import Settings
 from .families import Access, Families
 from .live import LiveCall
-from .login import Login, log_sender, ses_sender
+from .login import Login, log_sender, no_sender, ses_sender
 from .report import Draft, prepare
 from .store import make_store
 from .telegram_bot import TelegramBot
@@ -173,9 +173,10 @@ class Services:
         self.check_limit = RateLimit(30, 600)
         self.call_limit = RateLimit(20, 600)
         self.code_limit = RateLimit(10, 600)
-        send = (
-            ses_sender(settings.email_from, settings.region) if settings.email_from else log_sender
-        )
+        if settings.email_from:
+            send = ses_sender(settings.email_from, settings.region)
+        else:
+            send = log_sender if settings.login_codes_in_log else no_sender
         self.login = Login(store, self.families, send)
 
 
