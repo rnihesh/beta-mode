@@ -4,10 +4,12 @@ services:
     build: { context: ., dockerfile: family/infra/api.Dockerfile }
     env_file: [{ path: .env, required: false }]
     volumes: [data:/data]
+    networks: { default: { aliases: [beta-api] } }
     restart: unless-stopped
   web:
     image: ${WEB_IMAGE:-beta-mode-web}
     build: { context: ., dockerfile: family/infra/web.Dockerfile }
+    networks: { default: { aliases: [beta-web] } }
     restart: unless-stopped
   caddy:
     image: caddy:2-alpine
