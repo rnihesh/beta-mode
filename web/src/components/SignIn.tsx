@@ -36,7 +36,7 @@ export function CodeStep({ email, onDone, onBack }: { email: string; onDone: (to
     <form className="grid max-w-md gap-4" onSubmit={(event) => { event.preventDefault(); void check(String(new FormData(event.currentTarget).get("code") ?? "")); }}>
       <p>We sent a 6-digit code to <strong>{email}</strong>. It works for 10 minutes.</p>
       <label>Code
-        <input name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="\\d{6}" maxLength={6} autoFocus className="field text-2xl tracking-[0.4em]" />
+        <input name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" title="The 6 digits from the email" maxLength={6} autoFocus onInput={(event) => { event.currentTarget.value = event.currentTarget.value.replace(/\D/g, ""); }} className="field text-2xl tracking-[0.4em]" />
       </label>
       <button className="btn btn-main min-h-12" disabled={busy}>{busy ? "Checking…" : "Continue"}</button>
       <p className="flex gap-4 text-quiet">

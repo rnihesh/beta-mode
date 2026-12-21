@@ -35,23 +35,60 @@ def _digest(salt: str, code: str) -> str:
     return hmac.new(salt.encode(), code.encode(), hashlib.sha256).hexdigest()
 
 
-def ses_sender(sender: str, region: str, client=None) -> Sender:
+def code_email(code: str, web_url: str) -> tuple[str, str]:
+    """The sign-in email as plain text and as HTML. Inline styles only, so every mail app agrees."""
+    text = (
+        f"Your Beta Mode sign-in code is {code}.\n\n"
+        f"It works for {CODE_MINUTES} minutes. If you didn't ask for it, you can ignore this email.\n\n"
+        f"Beta Mode, {web_url}"
+    )
+    font = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+    html = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light"><title>Your Beta Mode code</title></head>
+<body style="margin:0;padding:0;background:#f4f3ef">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f3ef">
+<tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+  style="max-width:480px;background:#ffffff;border:1px solid #dcd9d2;border-radius:12px">
+<tr><td style="padding:32px 32px 8px">
+<img src="{web_url}/email-sign.png" width="220" height="52" alt="Beta Mode"
+  style="display:block;border:0;width:220px;height:52px">
+</td></tr>
+<tr><td style="padding:16px 32px 0;font-family:{font};color:#1c1b19;font-size:17px;line-height:1.5">
+Here is your code to sign in to your family page.
+</td></tr>
+<tr><td style="padding:20px 32px">
+<div style="font-family:{font};font-size:36px;font-weight:700;letter-spacing:10px;color:#000000;
+  background:#fff4cc;border-radius:8px;padding:16px 0;text-align:center">{code}</div>
+</td></tr>
+<tr><td style="padding:0 32px 32px;font-family:{font};color:#5e5a52;font-size:14px;line-height:1.5">
+It works for {CODE_MINUTES} minutes. If you didn't ask for it, you can ignore this email.
+Nobody from Beta Mode will ever ask you for this code.
+</td></tr>
+</table>
+<p style="font-family:{font};color:#8a857b;font-size:12px;margin:16px 0 0">
+Beta Mode, a family scam shield for Indian parents.
+<a href="{web_url}" style="color:#8a857b">{web_url.removeprefix("https://")}</a></p>
+</td></tr></table>
+</body></html>"""
+    return text, html
+
+
+def ses_sender(sender: str, region: str, web_url: str, client=None) -> Sender:
     import boto3
 
     ses = client or boto3.client("sesv2", region_name=region)
 
     async def send(to: str, code: str) -> None:
-        text = (
-            f"Your Beta Mode sign-in code is {code}.\n\n"
-            f"It works for {CODE_MINUTES} minutes. If you didn't ask for it, ignore this email."
-        )
+        text, html = code_email(code, web_url)
         message = {
             "Subject": {"Data": f"{code} is your Beta Mode code"},
-            "Body": {"Text": {"Data": text}},
+            "Body": {"Text": {"Data": text}, "Html": {"Data": html}},
         }
         await asyncio.to_thread(
             ses.send_email,
-            FromEmailAddress=sender,
+            FromEmailAddress=f"Beta Mode <{sender}>",
             Destination={"ToAddresses": [to]},
             Content={"Simple": message},
         )

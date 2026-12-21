@@ -174,7 +174,7 @@ class Services:
         self.call_limit = RateLimit(20, 600)
         self.code_limit = RateLimit(10, 600)
         if settings.email_from:
-            send = ses_sender(settings.email_from, settings.region)
+            send = ses_sender(settings.email_from, settings.region, settings.web_url)
         else:
             send = log_sender if settings.login_codes_in_log else no_sender
         self.login = Login(store, self.families, send)

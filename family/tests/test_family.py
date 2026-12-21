@@ -572,3 +572,11 @@ def test_a_new_code_gets_fresh_tries_but_guesses_are_capped_per_hour(families, s
         login.verify("c@d.in", wrong())
     aio.run(login.start("c@d.in", signup))
     assert login.verify("c@d.in", sent["c@d.in"]) is None
+
+
+def test_code_email_has_the_code_and_the_sign_in_both_ways():
+    from beta_family.login import code_email
+
+    text, html = code_email("482913", "https://beta.example.in")
+    assert "482913" in text and "482913" in html
+    assert 'src="https://beta.example.in/email-sign.png"' in html
