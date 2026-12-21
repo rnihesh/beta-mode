@@ -1,10 +1,12 @@
 services:
   api:
+    image: ${API_IMAGE:-beta-mode-api}
     build: { context: ., dockerfile: family/infra/api.Dockerfile }
     env_file: [{ path: .env, required: false }]
     volumes: [data:/data]
     restart: unless-stopped
   web:
+    image: ${WEB_IMAGE:-beta-mode-web}
     build: { context: ., dockerfile: family/infra/web.Dockerfile }
     restart: unless-stopped
   caddy:

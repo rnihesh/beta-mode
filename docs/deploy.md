@@ -1,35 +1,49 @@
 # Deploying to AWS
 
-Nothing here runs by itself. Each step creates or changes something in an AWS account, so get the account owner's yes before each one.
+Everything lives in one CloudFormation stack in ap-south-1: `family/infra/template.yaml`.
 
-| Step | Creates | Cost |
-|---|---|---|
-| 1. Try Bedrock and Transcribe from a laptop | Nothing. Uses the services directly | Pay per use |
-| 2. Upload `build/alerts.zip` (`make lambda`) | One file in an S3 bucket | Close to zero |
-| 3. Deploy `family/infra/template.yaml` in ap-south-1 | DynamoDB table, Lambda, Step Functions, one t4g.small server, one IP address | The server and its address bill by the hour. The rest bills per use |
-| 4. Copy the code to the server and start `compose.yaml` | Nothing new | None |
-| 5. Verify an SES address | Email sending, sandboxed | Close to zero |
+| Piece | What it is |
+|---|---|
+| Server | One t4g.small (Graviton) running `compose.yaml`: API, web and Caddy for HTTPS |
+| Storage | DynamoDB table with TTL |
+| Alerts | Step Functions workflow calling one Lambda function |
+| Email | SES, only for sign-in codes and alerts to the signed-in email |
+| Deploys | A role GitHub Actions on `main` can assume, allowed only to run commands on the server |
 
-Check current prices in the AWS Pricing Calculator before step 3, and set a budget alarm.
+The server has no SSH port. Shell access is through Systems Manager:
+
+```sh
+aws ssm start-session --target <ServerId> --region ap-south-1
+```
+
+## How a change reaches the site
+
+1. A push to `main` runs CI.
+2. When CI passes, `deploy.yml` builds the api and web images for arm64 and pushes them to GitHub Packages, tagged with the commit.
+3. It then asks the server, through Systems Manager, to pull those images and restart, and checks `/api/health`.
+
+Repository variables: `DEPLOY_ROLE_ARN` (stack output) and `SERVER_ID` (stack output).
 
 ## Settings on the server
+
+`/opt/beta/.env` (mode 600) holds the keys and:
 
 ```sh
 SITE=your.domain
 EARS_ENGINE=transcribe
-BRAIN_ENGINE=bedrock
 STORE=dynamodb
 TABLE_NAME=...            # stack output
 WORKFLOW=stepfunctions
 STATE_MACHINE_ARN=...     # stack output
+EMAIL_FROM=no-reply@your.domain
 ```
 
-The server uses its instance role, so no AWS keys are stored on it. Run one API process: call limits and practice sessions are kept in memory.
+The server uses its instance role, so no AWS keys are stored on it.
 
 ## Telegram
 
-Create a bot with BotFather and set the token, name and a random webhook secret. Then register `https://your.domain/api/telegram` with Telegram's `setWebhook`, passing the same secret as `secret_token`.
+Register `https://your.domain/api/telegram` with Telegram's `setWebhook`, passing `TELEGRAM_WEBHOOK_SECRET` as `secret_token`.
 
 ## Take it down
 
-Delete the stack. The table and its data go with it.
+Delete the stack, then the DNS record. The table and its data go with the stack.

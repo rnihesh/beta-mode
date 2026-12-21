@@ -10,6 +10,7 @@ Parameters:
   WebUrl: { Type: String }
   Subnet: { Type: AWS::EC2::Subnet::Id }
   Vpc: { Type: AWS::EC2::VPC::Id }
+  GitHubRepo: { Type: String, Default: rnihesh/beta-mode, Description: "owner/name allowed to deploy" }
   Image:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
     Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
@@ -207,7 +208,40 @@ Resources:
     Type: AWS::EC2::EIP
     Properties: { InstanceId: !Ref Server }
 
+  GitHubSignIn:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: GitHub Actions on main can tell the server to pull new images. Nothing else.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHubSignIn }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/main
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${Server}
+                  - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}::document/AWS-RunShellScript
+              - { Effect: Allow, Action: [ssm:GetCommandInvocation, ssm:ListCommandInvocations], Resource: "*" }
+
 Outputs:
+  DeployRoleArn: { Value: !GetAtt DeployRole.Arn }
   ServerAddress: { Value: !Ref Address }
   ServerId: { Value: !Ref Server }
   TableName: { Value: !Ref Table }
