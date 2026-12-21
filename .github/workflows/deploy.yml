@@ -19,7 +19,7 @@ jobs:
   images:
     # Only CI runs from pushes to this repo. A fork's pull request can't start a deploy.
     if: >-
-      github.event_name == 'workflow_dispatch' || (
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push' &&
         github.event.workflow_run.head_repository.full_name == github.repository)
