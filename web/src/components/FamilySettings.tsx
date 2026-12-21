@@ -118,8 +118,10 @@ export function FamilySettings({ page, token, onChange }: { page: FamilyPage; to
           {page.email_ready && <label>Their email <input name="backup_email" type="email" defaultValue={family.backup?.email} className="field" /></label>}
           <button className="btn btn-plain">Save contacts</button>
         </form>
-        {family.backup && page.telegram_link && !family.backup.telegram_chat_id && (
-          <p>Send {family.backup.name} <a className="link" href={page.telegram_link.replace("start=", "start=backup-")}>this Telegram link</a> so alerts can reach them.</p>
+        {family.backup?.telegram_chat_id ? (
+          <p className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-full bg-green" />{family.backup.name} is connected on Telegram</p>
+        ) : family.backup && page.backup_telegram_link && (
+          <p>Send {family.backup.name} <a className="link" href={page.backup_telegram_link}>this Telegram link</a> so alerts can reach them. It works once.</p>
         )}
         {status && <p role="status">{status}</p>}
         {error && <Problem>{error}</Problem>}
@@ -130,7 +132,10 @@ export function FamilySettings({ page, token, onChange }: { page: FamilyPage; to
           className="link text-red"
           onClick={() => {
             if (!confirm("Delete this family, its history and every link? This can't be undone.")) return;
-            void run(() => api("/family", token, { method: "DELETE" }), "Deleted.").then(() => location.assign("/"));
+            void run(async () => {
+              await api("/family", token, { method: "DELETE" });
+              location.assign("/");
+            }, "Deleted.");
           }}
         >
           Delete everything

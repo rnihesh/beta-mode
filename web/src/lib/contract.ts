@@ -115,6 +115,7 @@ export type GuardToken = string;
 export type DrillConsent = boolean;
 export type Parents = Parent[];
 export type LinkCode = string;
+export type BackupCode = string;
 export type CreatedAt = string;
 export type Id3 = string;
 export type FamilyId = string;
@@ -287,6 +288,7 @@ export interface Family {
   backup: Guardian | null;
   parents: Parents;
   link_code: LinkCode;
+  backup_code: BackupCode;
   created_at: CreatedAt;
 }
 export interface Guardian {

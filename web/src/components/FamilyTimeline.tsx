@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { api, type FamilyPage } from "@/lib/api";
+import { ApiError, api, type FamilyPage } from "@/lib/api";
 import type { Alert, CallRecord, DrillReport, MessageCheck, Timeline } from "@/lib/contract";
 import { CUE, KIND, OUTCOME, when } from "@/lib/words";
 import { Conversation } from "./Conversation";
@@ -68,15 +68,21 @@ function OpenAlert({ alert, token, onChange }: { alert: Alert; token: string; on
 export function FamilyTimeline({ page, token, onChange }: { page: FamilyPage; token: string; onChange: () => void }) {
   const { timeline } = page;
   const [removing, setRemoving] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ id: string; text: string } | null>(null);
   const open = timeline.alerts.filter((alert) => alert.state !== "acknowledged");
   const names = new Map(timeline.family.parents.map((p) => [p.id, p.name]));
   const list = entries(timeline);
 
   async function remove(id: string) {
     setRemoving(id);
-    await api(`/family/items/${id}`, token, { method: "DELETE" }).catch(() => undefined);
+    setProblem(null);
+    try {
+      await api(`/family/items/${id}`, token, { method: "DELETE" });
+      onChange();
+    } catch (error) {
+      setProblem({ id, text: error instanceof ApiError ? error.message : "That wasn't deleted. Try again." });
+    }
     setRemoving(null);
-    onChange();
   }
 
   return (
@@ -128,6 +134,7 @@ export function FamilyTimeline({ page, token, onChange }: { page: FamilyPage; to
                         <Report itemId={item.id} isCall={kind === "call"} parentName={who} token={token} onChange={onChange} filed={timeline.complaints.filter((c) => c.item_id === item.id)} />
                       )}
                       <button className="link" disabled={removing === item.id} onClick={() => void remove(item.id)}>Delete this</button>
+                      {problem?.id === item.id && <p role="alert" className="text-red">{problem.text}</p>}
                     </div>
                   </Fold>
                 </li>

@@ -183,6 +183,7 @@ class Family(Model):
     backup: Guardian | None = None
     parents: list[Parent] = []
     link_code: str
+    backup_code: str = ""
     created_at: datetime = Field(default_factory=now)
 
 

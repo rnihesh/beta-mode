@@ -182,11 +182,14 @@ Resources:
       UserData:
         Fn::Base64: |
           #!/bin/bash
+          set -euo pipefail
           dnf install -y docker
           systemctl enable --now docker
           mkdir -p /usr/local/lib/docker/cli-plugins
-          curl -fsSL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-aarch64 \
-            -o /usr/local/lib/docker/cli-plugins/docker-compose
+          curl -fsSL https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64 \
+            -o /tmp/docker-compose
+          echo "e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce  /tmp/docker-compose" | sha256sum -c -
+          mv /tmp/docker-compose /usr/local/lib/docker/cli-plugins/docker-compose
           chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
       Tags: [{ Key: Name, Value: beta-mode }]
 

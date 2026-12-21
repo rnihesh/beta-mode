@@ -600,6 +600,11 @@
           "title": "Link Code",
           "type": "string"
         },
+        "backup_code": {
+          "default": "",
+          "title": "Backup Code",
+          "type": "string"
+        },
         "created_at": {
           "format": "date-time",
           "title": "Created At",
@@ -612,6 +617,7 @@
         "backup",
         "parents",
         "link_code",
+        "backup_code",
         "created_at"
       ],
       "title": "Family",

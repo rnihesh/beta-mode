@@ -55,9 +55,28 @@ class Families:
         )
         self.save(family)
         self._store.put("access", "all", _hash(token), {"family": family.id})
-        self._store.put("link", "all", family.link_code, {"family": family.id})
+        self._store.put("link", "all", family.link_code, {"family": family.id, "role": "guardian"})
         self._allow(family, parent)
         return token, family
+
+    def _new_code(self, family: Family, role: str) -> str:
+        code = secrets.token_urlsafe(9)
+        self._store.put("link", "all", code, {"family": family.id, "role": role})
+        return code
+
+    def set_backup(self, family: Family, name: str, email: str) -> None:
+        """A different person has to link their own chat, so the old chat and code are dropped."""
+        old = family.backup
+        same = bool(old and name == old.name and email == old.email)
+        if not same:
+            family.backup = Guardian(name=name, email=email) if name else None
+        if not same or not family.backup_code:
+            used, family.backup_code = family.backup_code, ""
+            if family.backup:
+                family.backup_code = self._new_code(family, "backup")
+            if used:
+                self._store.delete("link", "all", used)
+        self.save(family)
 
     def _allow(self, family: Family, parent: Parent) -> None:
         self._store.put(
@@ -88,9 +107,24 @@ class Families:
             return None
         return Access(family, parent)
 
-    def by_link_code(self, code: str) -> Family | None:
+    def link_chat(self, code: str, chat_id: str) -> Family | None:
+        """Each code belongs to one person and works once. The family page then shows a new one."""
         entry = self._store.get("link", "all", code)
-        return self.get(entry["family"]) if entry else None
+        family = self.get(entry["family"]) if entry else None
+        if family is None:
+            return None
+        role = entry.get("role", "guardian")
+        person = family.backup if role == "backup" else family.guardian
+        if person is None:
+            return None
+        self._store.delete("link", "all", code)
+        person.telegram_chat_id = chat_id
+        if role == "backup":
+            family.backup_code = self._new_code(family, role)
+        else:
+            family.link_code = self._new_code(family, role)
+        self.save(family)
+        return family
 
     def record(self, family_id: str, item: Item) -> None:
         self._store.put(type(item).__name__, family_id, item.id, item, days=self._days)
@@ -110,14 +144,18 @@ class Families:
                     self._store.delete(kind, family_id, doc["id"])
 
     def forget_family(self, family: Family, token: str) -> None:
+        # Parents' links go first so nothing new arrives. The child's link goes last, so if
+        # this fails halfway they can still open the page and delete again.
+        for parent in family.parents:
+            self._store.delete("access", "all", _hash(parent.guard_token))
+        for code in filter(None, (family.link_code, family.backup_code)):
+            self._store.delete("link", "all", code)
         for kind in KINDS:
             while docs := self._store.list(kind.__name__, family.id):
                 for doc in docs:
                     self._store.delete(kind.__name__, family.id, doc["id"])
-        for secret in (token, *(p.guard_token for p in family.parents)):
-            self._store.delete("access", "all", _hash(secret))
-        self._store.delete("link", "all", family.link_code)
         self._store.delete("family", "all", family.id)
+        self._store.delete("access", "all", _hash(token))
 
     def timeline(self, family: Family) -> Timeline:
         def load(kind):

@@ -270,6 +270,31 @@ async def test_bot_links_a_chat_and_only_accepts_its_own_alerts(families):
     assert families.find(Alert, family.id, alert.id).state is AlertState.ACKNOWLEDGED
 
 
+def test_each_telegram_code_links_one_person_once(families):
+    _, family = families.create("Asha", "Papa", "", Lang.HINDI)
+    families.set_backup(family, "Ravi", "")
+    mine, theirs = family.link_code, family.backup_code
+    assert families.link_chat(theirs, "7").guardian.telegram_chat_id == ""
+    assert families.get(family.id).backup.telegram_chat_id == "7"
+    assert families.link_chat(theirs, "666") is None
+    assert families.link_chat(mine, "5").guardian.telegram_chat_id == "5"
+    assert families.link_chat(mine, "666") is None
+
+
+def test_a_new_backup_does_not_inherit_the_old_chat(families):
+    _, family = families.create("Asha", "Papa", "", Lang.HINDI)
+    families.set_backup(family, "Ravi", "")
+    family = families.link_chat(family.backup_code, "7")
+    families.set_backup(family, "Ravi", "")
+    assert family.backup.telegram_chat_id == "7"
+    old = family.backup_code
+    families.set_backup(family, "Meena", "")
+    assert family.backup.telegram_chat_id == "" and families.link_chat(old, "7") is None
+    current = family.backup_code
+    families.set_backup(family, "", "")
+    assert family.backup is None and families.link_chat(current, "7") is None
+
+
 async def test_bot_accepts_a_pasted_code_and_explains_a_bare_start(families):
     _, family = families.create("Asha", "Papa", "", Lang.HINDI)
     replies = []

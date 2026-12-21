@@ -27,17 +27,13 @@ class TelegramBot:
         code = text.removeprefix("/start").strip()
         if len(code.split()) != 1 or len(code) > 40:
             code = ""
-        is_backup = code.startswith("backup-")
-        family = self._families.by_link_code(code.removeprefix("backup-")) if code else None
-        person = family and (family.backup if is_backup else family.guardian)
-        if not person:
+        family = self._families.link_chat(code, chat_id) if code else None
+        if family is None:
             reply = (
                 "I don't know whose family this is yet. Send me the code shown next to "
                 "Connect Telegram on your family page."
             )
         else:
-            person.telegram_chat_id = chat_id
-            self._families.save(family)
             names = " and ".join(p.name for p in family.parents)
             reply = f"Connected. I'll message you here if {names} may be talking to a scammer."
         await self._telegram.call("sendMessage", chat_id=chat_id, text=reply)

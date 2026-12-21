@@ -30,7 +30,6 @@ from beta_contracts import (
     Complaint,
     DrillInvite,
     ErrorEvent,
-    Guardian,
     Lang,
     MessageCheck,
     Model,
@@ -253,12 +252,14 @@ def create_family(body: NewFamily, request: Request, s: S) -> dict:
 
 @app.get("/api/family")
 def read_family(found: Child, s: S) -> dict:
-    timeline = s.families.timeline(found.family)
+    def telegram_link(code: str) -> str | None:
+        name = s.settings.telegram_bot
+        return f"https://t.me/{name}?start={code}" if s.bot and name and code else None
+
     return {
-        "timeline": timeline,
-        "telegram_link": f"https://t.me/{s.settings.telegram_bot}?start={found.family.link_code}"
-        if s.bot and s.settings.telegram_bot
-        else None,
+        "timeline": s.families.timeline(found.family),
+        "telegram_link": telegram_link(found.family.link_code),
+        "backup_telegram_link": telegram_link(found.family.backup_code),
         "email_ready": any(c.name == "email" for c in s.channels),
     }
 
@@ -274,14 +275,7 @@ def add_parent(body: NewParent, found: Child, s: S) -> dict:
 def save_contacts(body: Contacts, found: Child, s: S) -> dict:
     family = found.family
     family.guardian.email = body.email
-    if body.backup_name:
-        chat = family.backup.telegram_chat_id if family.backup else ""
-        family.backup = Guardian(
-            name=body.backup_name, email=body.backup_email, telegram_chat_id=chat
-        )
-    else:
-        family.backup = None
-    s.families.save(family)
+    s.families.set_backup(family, body.backup_name, body.backup_email)
     return {"family": family}
 
 

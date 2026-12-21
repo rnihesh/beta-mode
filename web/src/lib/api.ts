@@ -32,7 +32,8 @@ export async function api<T>(
   return reply.status === 204 ? (undefined as T) : reply.json();
 }
 
-export type FamilyPage = { timeline: Timeline; telegram_link: string | null; email_ready: boolean };
+export type FamilyPage = { timeline: Timeline; telegram_link: string | null;
+  backup_telegram_link: string | null; email_ready: boolean };
 export type GuardInfo = {
   parent: Omit<Parent, "guard_token">;
   guardian_name: string;
