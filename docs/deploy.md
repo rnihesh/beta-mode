@@ -4,7 +4,7 @@ Everything lives in one CloudFormation stack in ap-south-1: `family/infra/templa
 
 | Piece | What it is |
 |---|---|
-| Server | One t4g.small (Graviton) running `compose.yaml`: API, web and Caddy for HTTPS |
+| Server | One t4g.small (Graviton) running `compose.yaml` plus `compose.server.yaml`: API, web and Caddy for HTTPS. Caddy joins the server's `edge` network to front other apps on the box |
 | Storage | DynamoDB table with TTL |
 | Alerts | Step Functions workflow calling one Lambda function |
 | Email | SES, only for sign-in codes and alerts to the signed-in email |

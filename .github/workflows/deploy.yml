@@ -71,6 +71,8 @@ jobs:
             "trap \"docker logout ghcr.io >/dev/null 2>&1 || true\" EXIT",
             "cd /opt/beta",
             "curl -fsSL -H \"Authorization: Bearer \($t)\" \($raw)/compose.yaml -o compose.yaml",
+            "curl -fsSL -H \"Authorization: Bearer \($t)\" \($raw)/compose.server.yaml -o compose.server.yaml",
+            "export COMPOSE_FILE=compose.yaml:compose.server.yaml",
             "mkdir -p family/infra && curl -fsSL -H \"Authorization: Bearer \($t)\" \($raw)/family/infra/Caddyfile -o family/infra/Caddyfile",
             "echo \($t) | docker login ghcr.io -u \($a) --password-stdin",
             "sed -i \"/^API_IMAGE=/d;/^WEB_IMAGE=/d\" .env",

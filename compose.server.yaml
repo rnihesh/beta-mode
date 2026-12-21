@@ -1,0 +1,7 @@
+# Server-only additions. Caddy also fronts other apps on the box through the
+# shared "edge" network, which exists only on the server.
+services:
+  caddy:
+    networks: [default, edge]
+networks:
+  edge: { external: true }

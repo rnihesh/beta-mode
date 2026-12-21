@@ -7,3 +7,16 @@
 		reverse_proxy web:4127
 	}
 }
+
+witness.niheshr.com {
+	encode gzip
+	@api path /a2a /a2a/* /forge /forge/* /bitbucket /bitbucket/* /api/* /healthz
+	handle @api {
+		reverse_proxy witness-api:8080 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle {
+		reverse_proxy witness-web:3000
+	}
+}
