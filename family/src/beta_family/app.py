@@ -291,8 +291,8 @@ async def _send_code(s: Services, request: Request, email: str, signup: dict | N
     try:
         await s.login.start(email, signup)
     except Exception as error:
+        # Same reply either way, so the answer never shows whether an email has a family.
         log.warning("sign-in email failed: %s", type(error).__name__)
-        raise HTTPException(502, "The email couldn't be sent. Try again in a minute.") from error
 
 
 @app.post("/api/login/verify")

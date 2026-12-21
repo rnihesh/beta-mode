@@ -18,6 +18,7 @@ CODE_MINUTES = 10
 MAX_TRIES = 5
 RESEND_SECONDS = 30
 MAX_SENDS_PER_HOUR = 5
+MAX_GUESSES_PER_HOUR = 20
 
 type Sender = Callable[[str, str], Awaitable[None]]
 
@@ -80,7 +81,7 @@ class Login:
         known = self._families.by_email(email)
         if known is None and signup is None:
             return
-        # A new code never wipes out wrong guesses or the first sign-up details from the last hour.
+        # Each code gets its own 5 tries. Wrong guesses across codes are capped per hour as well.
         recent = old if old and old["window"] > now - 3600 else None
         if recent and recent["sends"] >= MAX_SENDS_PER_HOUR:
             return
@@ -93,8 +94,9 @@ class Login:
             "expires": now + CODE_MINUTES * 60,
             "window": recent["window"] if recent else now,
             "sends": recent["sends"] + 1 if recent else 1,
-            "tries": recent["tries"] if recent else 0,
-            "signup": None if known else (recent and recent["signup"]) or signup,
+            "tries": 0,
+            "guesses": recent["guesses"] if recent else 0,
+            "signup": None if known else signup,
         }
         self._store.put("otp", "all", _key(email), doc, days=1)
         await self.send(email, code)
@@ -104,9 +106,11 @@ class Login:
         doc = self._store.get("otp", "all", key)
         if not doc or doc["expires"] < time.time() or doc["tries"] >= MAX_TRIES:
             return None
+        if doc.get("guesses", 0) >= MAX_GUESSES_PER_HOUR:
+            return None
         if not hmac.compare_digest(doc["digest"], _digest(doc["salt"], code.strip())):
-            # Wrong guesses count against the email for the hour, across resends.
             doc["tries"] += 1
+            doc["guesses"] = doc.get("guesses", 0) + 1
             self._store.put("otp", "all", key, doc, days=1)
             return None
         self._store.delete("otp", "all", key)

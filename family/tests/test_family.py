@@ -542,7 +542,7 @@ def test_demo_family_works_but_has_no_email_to_sign_in_with(client):
     )
 
 
-def test_resending_keeps_wrong_guesses_and_the_first_signup(families, sqlite, monkeypatch):
+def test_a_new_code_gets_fresh_tries_but_guesses_are_capped_per_hour(families, sqlite, monkeypatch):
     import asyncio as aio
 
     from beta_family import login as login_module
@@ -552,15 +552,23 @@ def test_resending_keeps_wrong_guesses_and_the_first_signup(families, sqlite, mo
     async def send(to, code):
         sent[to] = code
 
+    def wrong():
+        return "999999" if sent["a@b.in"] != "999999" else "888888"
+
     login = login_module.Login(sqlite, families, send)
-    first = {"guardian_name": "A", "parent_name": "P", "parent_phone": "", "parent_lang": "hi"}
-    aio.run(login.start("a@b.in", first))
-    for _ in range(4):
-        login.verify("a@b.in", "999999" if sent["a@b.in"] != "999999" else "888888")
     monkeypatch.setattr(login_module, "RESEND_SECONDS", -1)
-    aio.run(login.start("a@b.in", first | {"guardian_name": "Mallory"}))
-    login.verify("a@b.in", "999999" if sent["a@b.in"] != "999999" else "888888")
-    assert login.verify("a@b.in", sent["a@b.in"]) is None  # locked: 5 wrong guesses in total
-    monkeypatch.setattr(login_module, "MAX_TRIES", 10)
+    signup = {"guardian_name": "A", "parent_name": "P", "parent_phone": "", "parent_lang": "hi"}
+    aio.run(login.start("a@b.in", signup))
+    for _ in range(5):
+        login.verify("a@b.in", wrong())
+    aio.run(login.start("a@b.in", signup | {"guardian_name": "Asha"}))
     _, family = login.verify("a@b.in", sent["a@b.in"])
-    assert family.guardian.name == "A"
+    assert family.guardian.name == "Asha"
+
+    monkeypatch.setattr(login_module, "MAX_GUESSES_PER_HOUR", 3)
+    aio.run(login.start("c@d.in", signup))
+    sent["a@b.in"] = sent["c@d.in"]
+    for _ in range(3):
+        login.verify("c@d.in", wrong())
+    aio.run(login.start("c@d.in", signup))
+    assert login.verify("c@d.in", sent["c@d.in"]) is None
