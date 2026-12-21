@@ -19,14 +19,17 @@ export function useKey(): string | null {
 export function useApi<T>(path: string, token: string | null, every = 0) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState(0);
 
   const reload = useCallback(async () => {
     if (token === null) return;
     try {
       setData(await api<T>(path, token));
       setError(null);
+      setStatus(200);
     } catch (problem) {
       setError(problem instanceof ApiError ? problem.message : "Something went wrong. Reload the page.");
+      setStatus(problem instanceof ApiError ? problem.status : 0);
     }
   }, [path, token]);
 
@@ -37,5 +40,5 @@ export function useApi<T>(path: string, token: string | null, every = 0) {
     return () => clearInterval(timer);
   }, [reload, every]);
 
-  return { data, error, reload };
+  return { data, error, status, reload };
 }

@@ -42,19 +42,21 @@ class Families:
         self._days = keep_days
 
     def create(
-        self, guardian_name: str, parent_name: str, phone: str, lang: Lang
+        self, guardian_name: str, parent_name: str, phone: str, lang: Lang, email: str = ""
     ) -> tuple[str, Family]:
         token = secrets.token_urlsafe(24)
         parent = Parent(
             name=parent_name, phone=phone, lang=lang, guard_token=secrets.token_urlsafe(24)
         )
         family = Family(
-            guardian=Guardian(name=guardian_name),
+            guardian=Guardian(name=guardian_name, email=email),
             parents=[parent],
             link_code=secrets.token_urlsafe(9),
         )
         self.save(family)
         self._store.put("access", "all", _hash(token), {"family": family.id})
+        if email:
+            self._store.put("email", "all", _hash(email), {"family": family.id})
         self._store.put("link", "all", family.link_code, {"family": family.id, "role": "guardian"})
         self._allow(family, parent)
         return token, family
@@ -77,6 +79,16 @@ class Families:
             if used:
                 self._store.delete("link", "all", used)
         self.save(family)
+
+    def issue_token(self, family: Family) -> str:
+        """A new sign-in for the family page, after the email code was right."""
+        token = secrets.token_urlsafe(24)
+        self._store.put("access", "all", _hash(token), {"family": family.id})
+        return token
+
+    def by_email(self, email: str) -> Family | None:
+        entry = self._store.get("email", "all", _hash(email))
+        return self.get(entry["family"]) if entry else None
 
     def _allow(self, family: Family, parent: Parent) -> None:
         self._store.put(
@@ -154,6 +166,8 @@ class Families:
             while docs := self._store.list(kind.__name__, family.id):
                 for doc in docs:
                     self._store.delete(kind.__name__, family.id, doc["id"])
+        if family.guardian.email:
+            self._store.delete("email", "all", _hash(family.guardian.email))
         self._store.delete("family", "all", family.id)
         self._store.delete("access", "all", _hash(token))
 

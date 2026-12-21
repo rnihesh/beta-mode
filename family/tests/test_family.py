@@ -88,11 +88,23 @@ def client(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def home(client):
-    made = client.post(
-        "/api/families",
-        json={"guardian_name": "Asha", "parent_name": "Papa", "parent_phone": "+91 90000 00001"},
-    ).json()
+def inbox(client):
+    codes: dict[str, str] = {}
+
+    async def send(to, code):
+        codes[to] = code
+
+    client.app.state.services.login.send = send
+    return codes
+
+
+@pytest.fixture
+def home(client, inbox):
+    ask = {"email": "Asha@Example.in", "guardian_name": "Asha", "parent_name": "Papa",
+           "parent_phone": "+91 90000 00001"}  # fmt: skip
+    assert client.post("/api/families", json=ask).status_code == 202
+    code = {"email": "asha@example.in", "code": inbox["asha@example.in"]}
+    made = client.post("/api/login/verify", json=code).json()
     parent = made["family"]["parents"][0]
     return {
         "child": {"Authorization": f"Bearer {made['token']}"},
@@ -468,3 +480,63 @@ def test_digits_said_after_an_otp_request_are_not_kept():
     kept = hide_codes(transcript, Verdict(risk=60, level="danger", flags=[flag]))
     assert [s.text for s in kept] == [lines[0], lines[1], "• • • •"]
     assert hide_codes(transcript, None) == transcript
+
+
+# --- sign-in
+
+
+def test_family_is_made_only_after_the_emailed_code(client, inbox):
+    ask = {"email": "ravi@example.in", "guardian_name": "Ravi", "parent_name": "Amma"}
+    client.post("/api/families", json=ask)
+    code = inbox["ravi@example.in"]
+    wrong = "000000" if code != "000000" else "111111"
+    bad = client.post("/api/login/verify", json={"email": "ravi@example.in", "code": wrong})
+    assert bad.status_code == 401
+    good = client.post("/api/login/verify", json={"email": "ravi@example.in", "code": code})
+    token = good.json()["token"]
+    page = client.get("/api/family", headers={"Authorization": f"Bearer {token}"})
+    assert page.json()["timeline"]["family"]["guardian"]["email"] == "ravi@example.in"
+    again = client.post("/api/login/verify", json={"email": "ravi@example.in", "code": code})
+    assert again.status_code == 401
+
+
+def test_sign_in_sends_a_code_only_to_a_known_email(client, home, inbox):
+    inbox.clear()
+    assert client.post("/api/login", json={"email": "nobody@example.in"}).status_code == 202
+    assert inbox == {}
+    client.post("/api/login", json={"email": "asha@example.in"})
+    reply = client.post(
+        "/api/login/verify", json={"email": "asha@example.in", "code": inbox["asha@example.in"]}
+    ).json()
+    assert reply["token"] != home["child"]["Authorization"].split()[1]
+    assert (
+        client.get("/api/family", headers={"Authorization": f"Bearer {reply['token']}"}).status_code
+        == 200
+    )
+
+
+def test_a_code_stops_working_after_five_wrong_tries(families, sqlite):
+    import asyncio as aio
+
+    from beta_family.login import Login
+
+    sent = {}
+
+    async def send(to, code):
+        sent[to] = code
+
+    login = Login(sqlite, families, send)
+    aio.run(login.start("a@b.in", {"guardian_name": "A", "parent_name": "P",
+                                   "parent_phone": "", "parent_lang": "hi"}))  # fmt: skip
+    for _ in range(5):
+        assert login.verify("a@b.in", "999999" if sent["a@b.in"] != "999999" else "888888") is None
+    assert login.verify("a@b.in", sent["a@b.in"]) is None
+
+
+def test_demo_family_works_but_has_no_email_to_sign_in_with(client):
+    made = client.post("/api/demo").json()
+    headers = {"Authorization": f"Bearer {made['token']}"}
+    assert (
+        client.get("/api/family", headers=headers).json()["timeline"]["family"]["guardian"]["email"]
+        == ""
+    )

@@ -1,6 +1,10 @@
 import type { Lang, MessageCheck, Parent, Timeline, Warning, DrillInvite, DrillReport, Family } from "./contract";
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  constructor(message: string, readonly status = 0) {
+    super(message);
+  }
+}
 
 const FALLBACK = "Beta Mode can't be reached. Check the internet and try again.";
 
@@ -27,7 +31,7 @@ export async function api<T>(
   }
   if (!reply.ok) {
     const problem = await reply.json().catch(() => null);
-    throw new ApiError(typeof problem?.detail === "string" ? problem.detail : FALLBACK);
+    throw new ApiError(typeof problem?.detail === "string" ? problem.detail : FALLBACK, reply.status);
   }
   return reply.status === 204 ? (undefined as T) : reply.json();
 }
@@ -65,7 +69,7 @@ export type ReportDraft = {
 };
 export type Medium = "Call" | "SMS" | "WhatsApp";
 export type Script = { id: string; title: string; about: string };
-export type NewFamily = { token: string; family: Family };
+export type SignedIn = { token: string; family: Family };
 
 /** Links keep their secret after the #, so it never reaches a server log. */
 export function tokenFromHash(hash: string): string {

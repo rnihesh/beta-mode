@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { FamilyTimeline } from "@/components/FamilyTimeline";
 import { ParentScreen } from "@/components/ParentScreen";
 import { Problem, Shell } from "@/components/Shell";
-import { ApiError, api, type FamilyPage, type NewFamily } from "@/lib/api";
+import { ApiError, api, type FamilyPage, type SignedIn } from "@/lib/api";
 import { useApi } from "@/lib/use-link";
 
 type Keys = { child: string; parent: string };
@@ -18,9 +18,7 @@ async function demoKeys(): Promise<Keys> {
     const keys = JSON.parse(saved) as Keys;
     if (await api("/guard", keys.parent).then(() => true, () => false)) return keys;
   }
-  const made = await api<NewFamily>("/families", "", {
-    body: { guardian_name: "Asha", parent_name: "Papa", parent_lang: "hi" },
-  });
+  const made = await api<SignedIn>("/demo", "", { method: "POST" });
   const keys = { child: made.token, parent: made.family.parents[0].guard_token };
   sessionStorage.setItem(SAVED, JSON.stringify(keys));
   return keys;

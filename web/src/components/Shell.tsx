@@ -12,6 +12,7 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
           <Link className="hover:underline" href="/try">Try it</Link>
           <Link className="hover:underline" href="/results">Results</Link>
           <Link className="hover:underline" href="/privacy">Privacy</Link>
+          <Link className="hover:underline" href="/family">Sign in</Link>
           <ThemeButton />
         </nav>
       </header>

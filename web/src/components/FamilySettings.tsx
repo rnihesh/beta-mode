@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ApiError, api, type FamilyPage, type Script } from "@/lib/api";
 import type { Parent } from "@/lib/contract";
+import { endSession } from "@/lib/session";
 import { useApi } from "@/lib/use-link";
 import { LANGUAGES } from "@/lib/words";
 import { Fold } from "./Fold";
@@ -51,7 +52,7 @@ function ParentRow({ parent, token, scripts, onChange }: { parent: Parent; token
   );
 }
 
-export function FamilySettings({ page, token, onChange }: { page: FamilyPage; token: string; onChange: () => void }) {
+export function FamilySettings({ page, token, onChange, onSignOut }: { page: FamilyPage; token: string; onChange: () => void; onSignOut: () => void }) {
   const { family } = page.timeline;
   const scripts = useApi<Script[]>("/drills/scripts", "");
   const [status, setStatus] = useState<string | null>(null);
@@ -111,11 +112,9 @@ export function FamilySettings({ page, token, onChange }: { page: FamilyPage; to
             void run(() => api("/family/contacts", token, { method: "PUT", body }), "Saved.");
           }}
         >
-          {page.email_ready && <label>Your email <input name="email" type="email" defaultValue={family.guardian.email} className="field" /></label>}
           <label>Who should we tell if you don't answer in a minute?
             <input name="backup_name" maxLength={60} defaultValue={family.backup?.name} placeholder="Name" className="field" />
           </label>
-          {page.email_ready && <label>Their email <input name="backup_email" type="email" defaultValue={family.backup?.email} className="field" /></label>}
           <button className="btn btn-plain">Save contacts</button>
         </form>
         {family.backup?.telegram_chat_id ? (
@@ -127,13 +126,15 @@ export function FamilySettings({ page, token, onChange }: { page: FamilyPage; to
         {error && <Problem>{error}</Problem>}
       </section>
 
-      <section>
+      <section className="space-y-3">
+        <p className="text-quiet">Signed in as {family.guardian.email || family.guardian.name}. <button className="link" onClick={onSignOut}>Sign out</button></p>
         <button
           className="link text-red"
           onClick={() => {
             if (!confirm("Delete this family, its history and every link? This can't be undone.")) return;
             void run(async () => {
               await api("/family", token, { method: "DELETE" });
+              endSession();
               location.assign("/");
             }, "Deleted.");
           }}

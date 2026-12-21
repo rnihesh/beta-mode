@@ -1,0 +1,110 @@
+"""Email sign-in. The family page opens only after a 6-digit code sent to the child's email."""
+
+import asyncio
+import hashlib
+import hmac
+import logging
+import secrets
+import time
+from collections.abc import Awaitable, Callable
+
+from beta_contracts import Family, Lang
+
+from .families import Families
+from .store import Store
+
+log = logging.getLogger(__name__)
+CODE_MINUTES = 10
+MAX_TRIES = 5
+RESEND_SECONDS = 30
+
+type Sender = Callable[[str, str], Awaitable[None]]
+
+
+def normal(email: str) -> str:
+    return email.strip().lower()
+
+
+def _key(email: str) -> str:
+    return hashlib.sha256(normal(email).encode()).hexdigest()
+
+
+def _digest(salt: str, code: str) -> str:
+    return hmac.new(salt.encode(), code.encode(), hashlib.sha256).hexdigest()
+
+
+def ses_sender(sender: str, region: str, client=None) -> Sender:
+    import boto3
+
+    ses = client or boto3.client("sesv2", region_name=region)
+
+    async def send(to: str, code: str) -> None:
+        text = (
+            f"Your Beta Mode sign-in code is {code}.\n\n"
+            f"It works for {CODE_MINUTES} minutes. If you didn't ask for it, ignore this email."
+        )
+        message = {
+            "Subject": {"Data": f"{code} is your Beta Mode code"},
+            "Body": {"Text": {"Data": text}},
+        }
+        await asyncio.to_thread(
+            ses.send_email,
+            FromEmailAddress=sender,
+            Destination={"ToAddresses": [to]},
+            Content={"Simple": message},
+        )
+
+    return send
+
+
+async def log_sender(to: str, code: str) -> None:
+    """Laptop only, when no email sender is set: the code goes to the server log."""
+    log.warning("sign-in code for %s: %s", to, code)
+
+
+class Login:
+    def __init__(self, store: Store, families: Families, send: Sender) -> None:
+        self._store, self._families, self.send = store, families, send
+
+    async def start(self, email: str, signup: dict | None = None) -> None:
+        """Sends a code. Says nothing about whether the email has a family."""
+        email = normal(email)
+        old = self._store.get("otp", "all", _key(email))
+        if old and old["sent"] > time.time() - RESEND_SECONDS:
+            return
+        known = self._families.by_email(email)
+        if known is None and signup is None:
+            return
+        code = f"{secrets.randbelow(10**6):06d}"
+        salt = secrets.token_hex(8)
+        doc = {
+            "salt": salt,
+            "digest": _digest(salt, code),
+            "sent": time.time(),
+            "expires": time.time() + CODE_MINUTES * 60,
+            "tries": 0,
+            "signup": None if known else signup,
+        }
+        self._store.put("otp", "all", _key(email), doc, days=1)
+        await self.send(email, code)
+
+    def verify(self, email: str, code: str) -> tuple[str, Family] | None:
+        email, key = normal(email), _key(normal(email))
+        doc = self._store.get("otp", "all", key)
+        if not doc or doc["expires"] < time.time() or doc["tries"] >= MAX_TRIES:
+            return None
+        if not hmac.compare_digest(doc["digest"], _digest(doc["salt"], code.strip())):
+            doc["tries"] += 1
+            self._store.put("otp", "all", key, doc, days=1)
+            return None
+        self._store.delete("otp", "all", key)
+        family = self._families.by_email(email)
+        if family is None and doc["signup"]:
+            s = doc["signup"]
+            _, family = self._families.create(
+                s["guardian_name"], s["parent_name"], s["parent_phone"], Lang(s["parent_lang"]),
+                email=email,
+            )  # fmt: skip
+        if family is None:
+            return None
+        return self._families.issue_token(family), family

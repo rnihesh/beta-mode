@@ -67,6 +67,7 @@ from .channels import Telegram, make_channels
 from .config import Settings
 from .families import Access, Families
 from .live import LiveCall
+from .login import Login, log_sender, ses_sender
 from .report import Draft, prepare
 from .store import make_store
 from .telegram_bot import TelegramBot
@@ -80,7 +81,12 @@ PAID_EARS = ("sarvam", "transcribe")
 BENCHMARK = Path(__file__).resolve().parents[3] / "brain" / "eval" / "results.json"
 
 
+EmailText = Annotated[str, Field(max_length=200, pattern=r"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$")]
+Email = Annotated[str, Field(min_length=3, max_length=200, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
+
+
 class NewFamily(Model):
+    email: Email
     guardian_name: str = Field(min_length=1, max_length=60)
     parent_name: str = Field(min_length=1, max_length=60)
     parent_phone: str = Field(default="", max_length=20, pattern=r"^[+\d\s-]*$")
@@ -93,13 +99,17 @@ class NewParent(Model):
     lang: Lang = Lang.HINDI
 
 
-EmailText = Annotated[str, Field(max_length=200, pattern=r"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$")]
-
-
 class Contacts(Model):
-    email: EmailText = ""
     backup_name: str = Field(default="", max_length=60)
-    backup_email: EmailText = ""
+
+
+class SignIn(Model):
+    email: Email
+
+
+class Code(Model):
+    email: Email
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
 
 
 class NewCheck(Model):
@@ -130,7 +140,8 @@ class Services:
 
     def __init__(self, settings: Settings, http: httpx.AsyncClient) -> None:
         self.settings = settings
-        self.families = Families(make_store(settings), settings.keep_days)
+        store = make_store(settings)
+        self.families = Families(store, settings.keep_days)
         self.channels = make_channels(settings, http)
         steps = AlertSteps(self.families, self.channels)
         workflow = (
@@ -161,6 +172,11 @@ class Services:
         self.new_family_limit = RateLimit(10, 3600)
         self.check_limit = RateLimit(30, 600)
         self.call_limit = RateLimit(20, 600)
+        self.code_limit = RateLimit(10, 600)
+        send = (
+            ses_sender(settings.email_from, settings.region) if settings.email_from else log_sender
+        )
+        self.login = Login(store, self.families, send)
 
 
 @contextlib.asynccontextmanager
@@ -240,13 +256,52 @@ def health(s: S) -> dict:
     }
 
 
-@app.post("/api/families", status_code=201)
-def create_family(body: NewFamily, request: Request, s: S) -> dict:
+SENT = {"sent": True}
+
+
+@app.post("/api/families", status_code=202)
+async def create_family(body: NewFamily, request: Request, s: S) -> dict:
+    """Nothing is made until the code from the email comes back."""
     if not s.new_family_limit.allow(caller_ip(request)):
         raise HTTPException(429, "Too many new families from here. Try again in an hour.")
-    token, family = s.families.create(
-        body.guardian_name, body.parent_name, body.parent_phone, body.parent_lang
-    )
+    signup = body.model_dump(exclude={"email"}, mode="json")
+    await _send_code(s, request, body.email, signup)
+    return SENT
+
+
+@app.post("/api/demo", status_code=201)
+def create_demo(request: Request, s: S) -> dict:
+    """The /try page: a throwaway family with no email, so nobody can sign in to it later."""
+    if not s.new_family_limit.allow(caller_ip(request)):
+        raise HTTPException(429, "Too many demos from here. Try again in an hour.")
+    token, family = s.families.create("Asha", "Papa", "", Lang.HINDI)
+    return {"token": token, "family": family}
+
+
+@app.post("/api/login", status_code=202)
+async def sign_in(body: SignIn, request: Request, s: S) -> dict:
+    await _send_code(s, request, body.email)
+    return SENT
+
+
+async def _send_code(s: Services, request: Request, email: str, signup: dict | None = None):
+    if not s.code_limit.allow(caller_ip(request)):
+        raise HTTPException(429, "Too many codes asked for. Wait ten minutes and try again.")
+    try:
+        await s.login.start(email, signup)
+    except Exception as error:
+        log.warning("sign-in email failed: %s", type(error).__name__)
+        raise HTTPException(502, "The email couldn't be sent. Try again in a minute.") from error
+
+
+@app.post("/api/login/verify")
+def verify_code(body: Code, request: Request, s: S) -> dict:
+    if not s.code_limit.allow(caller_ip(request)):
+        raise HTTPException(429, "Too many tries. Wait ten minutes and try again.")
+    found = s.login.verify(body.email, body.code)
+    if found is None:
+        raise HTTPException(401, "That code is wrong or has expired. Ask for a new one.")
+    token, family = found
     return {"token": token, "family": family}
 
 
@@ -274,8 +329,7 @@ def add_parent(body: NewParent, found: Child, s: S) -> dict:
 @app.put("/api/family/contacts")
 def save_contacts(body: Contacts, found: Child, s: S) -> dict:
     family = found.family
-    family.guardian.email = body.email
-    s.families.set_backup(family, body.backup_name, body.backup_email)
+    s.families.set_backup(family, body.backup_name, "")
     return {"family": family}
 
 

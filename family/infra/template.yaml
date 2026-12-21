@@ -149,6 +149,14 @@ Resources:
                 Resource: !GetAtt Table.Arn
               - { Effect: Allow, Action: states:StartExecution, Resource: !Ref Workflow }
               - { Effect: Allow, Action: transcribe:StartStreamTranscription, Resource: "*" }
+              - !If
+                - HasEmail
+                - Effect: Allow
+                  Action: ses:SendEmail
+                  Resource: "*"
+                  Condition: { StringEquals: { "ses:FromAddress": !Ref EmailFrom } }
+                - !Ref AWS::NoValue
+              - { Effect: Allow, Action: s3:GetObject, Resource: !Sub "arn:${AWS::Partition}:s3:::${LambdaBucket}/beta-mode/*" }
               - Effect: Allow
                 Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
                 Resource:
@@ -185,6 +193,8 @@ Resources:
           set -euo pipefail
           dnf install -y docker
           systemctl enable --now docker
+          fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          echo "/swapfile swap swap defaults 0 0" >> /etc/fstab
           mkdir -p /usr/local/lib/docker/cli-plugins
           curl -fsSL https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64 \
             -o /tmp/docker-compose
